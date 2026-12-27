@@ -1,5 +1,8 @@
 # 找件助手（Parcel Finder）
 
+[![Android CI](https://github.com/myxlsyz-ux/parcel-finder/actions/workflows/android-build.yml/badge.svg)](https://github.com/myxlsyz-ux/parcel-finder/actions/workflows/android-build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 输入取件码，拍一张（或上传一张）货架照片，**自动**用红框把包裹在照片里的位置圈出来，并告诉你它在图片的哪个方位（如"右下方"）。
 
 面向 **OPPO Find X8 Ultra（骁龙 8 Elite，有 GMS）** 优化，识别以**端侧为主**，追求最快识别速度和最高识别准确率。
@@ -75,6 +78,7 @@ parcel-finder/
 │   ├── requirements.txt
 │   └── deploy.sh                         # EC2 一键部署脚本
 ├── docs/avatar.jpg                       # README 用头像
+├── .github/workflows/android-build.yml   # GitHub Actions：自动编译 APK / 发布 Release
 ├── LICENSE                               # MIT License
 ├── .gitignore
 └── README.md
@@ -104,6 +108,11 @@ cd android
 # 产物：app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
+
+**GitHub Actions 自动构建**（`.github/workflows/android-build.yml`）：
+
+- 推送 `v*` 标签 → 自动编译 Debug APK，创建/更新对应 GitHub Release 并上传 `parcel-finder-debug.apk`；
+- 在 Actions 页面手动触发 `workflow_dispatch` → 构建并把 APK 上传为 artifact（`parcel-finder-debug-apk`）。
 
 > 界面遵循 Material Design 3（动态取色 Material You），**不自绘返回按钮**，返回完全交给系统返回手势。
 > APK 只打包 `arm64-v8a`（适配 Find X8 Ultra 等现代手机）。
