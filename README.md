@@ -7,22 +7,6 @@
 
 面向 **OPPO Find X8 Ultra（骁龙 8 Elite，有 GMS）** 优化，识别以**端侧为主**，追求最快识别速度和最高识别准确率。
 
-> 开发者：[Val.](docs/avatar.jpg) · 由 **WorkBuddy 辅助完成** · 开源许可：[MIT License](LICENSE)
-
----
-
-## ✨ 功能特性
-
-| 功能 | 说明 |
-|---|---|
-| 📷 拍照 / 上传自动识别 | 拍完照或选好图片，**立即自动开始识别**，无需再手动点"开始"；取件码没输完时，输入完整的瞬间自动触发 |
-| 🖼️ 相机图标即上传 | 首页相机图标区域点一下直接打开系统照片选择器；下方另有「拍照」「上传图片」双按钮 |
-| 🎯 红框图 + 位置描述 | 识别成功后返回**带粗红框的结果图**（框线按图片分辨率自适应加粗），点击可全屏双指缩放；同时给出「包裹在图片中的位置：右下方」等中文方位描述 |
-| 🔢 取件码智能补全 | 单输入框 + 「输入横杠 -」按钮：只弹数字键盘，点按钮补 `-` 且**键盘不收起**；货架号只输 1 位就按 `-` 自动补前导 0（`1-2-1234` → `01-2-1234`） |
-| 🚀 三级引擎链 | ML Kit（端侧首选）→ PaddleOCR（端侧可选）→ RapidOCR 云端兜底，置信度足够即秒回 |
-| 🎨 Material Design 3 | 动态取色（Material You），**无自绘返回按钮**，全部交互交给系统返回手势 |
-| ℹ️ 关于页 | 右上角头像按钮进入：开发者 Val.、签名"苦命高三牲"、由 WorkBuddy 辅助完成、版本与许可信息 |
-
 ---
 
 ## 🧠 核心思路
@@ -193,11 +177,3 @@ sudo mkswap /swapfile && sudo swapon /swapfile
 ```
 MIT License · Copyright (c) 2026 Val.
 ```
-
----
-
-## 🙏 致谢
-
-- 开发者：**Val.**（简介："苦命高三牲"）
-- 本项目由 **WorkBuddy 辅助完成**
-- [Google ML Kit](https://developers.google.com/ml-kit) · [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) · [RapidOCR](https://github.com/RapidAI/RapidOCR) · [Jetpack Compose](https://developer.android.com/jetpack/compose)
