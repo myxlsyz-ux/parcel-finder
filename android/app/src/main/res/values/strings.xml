@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">找件助手</string>
+    <string name="input_hint">输入取件码，如 01-2-5726</string>
+    <string name="take_photo">拍照找件</string>
+    <string name="locate_result">定位结果</string>
+    <string name="found">已框出包裹位置</string>
+    <string name="not_found">照片里没找到</string>
+    <string name="not_found_tip">换个角度正对标签拍一张，或确认取件码是否输错</string>
+    <string name="analyzing">正在识别…</string>
+    <string name="engine_local">端侧识别 · 毫秒级 · 离线可用</string>
+    <string name="engine_cloud">云端识别</string>
+    <string name="retake">重拍</string>
+    <string name="pickup_location">取件位置</string>
+    <string name="confidence">置信度</string>
+    <string name="elapsed">耗时</string>
+    <string name="grant_camera">需要相机权限才能拍照找件</string>
+</resources>

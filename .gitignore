@@ -1,0 +1,25 @@
+# ---- Android / Gradle ----
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.kotlin/
+android/.idea/
+*.iml
+*.apk
+*.aab
+
+# ---- Python / Server ----
+server/.venv/
+server/venv/
+server/__pycache__/
+server/*.pyc
+server/test_shelf.jpg
+server/test_result.jpg
+server/http_result.jpg
+server/make_test_image.py
+
+# ---- OS / Editor ----
+.DS_Store
+Thumbs.db
+.vscode/
