@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.parcelfinder"
         minSdk = 26          // PP-OCRv6 Android SDK 要求 Android 8.0+
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
         ndk {
             // Find X8 Ultra 是 arm64，只保留 arm64 减小包体
             abiFilters += listOf("arm64-v8a")

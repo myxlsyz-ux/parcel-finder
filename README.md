@@ -1,7 +1,7 @@
 # 找件助手（Parcel Finder）
 
 [![Android CI](https://github.com/myxlsyz-ux/parcel-finder/actions/workflows/android-build.yml/badge.svg)](https://github.com/myxlsyz-ux/parcel-finder/actions/workflows/android-build.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 输入取件码，拍一张（或上传一张）货架照片，**自动**用红框把包裹在照片里的位置圈出来，并告诉你它在图片的哪个方位（如"右下方"）。
 
@@ -63,7 +63,7 @@ parcel-finder/
 │   └── deploy.sh                         # EC2 一键部署脚本
 ├── docs/avatar.jpg                       # README 用头像
 ├── .github/workflows/android-build.yml   # GitHub Actions：自动编译 APK / 发布 Release
-├── LICENSE                               # MIT License
+├── LICENSE                               # MITNC-1.0 (MIT + NO CLAUDE License)
 ├── .gitignore
 └── README.md
 ```
@@ -172,8 +172,8 @@ sudo mkswap /swapfile && sudo swapon /swapfile
 
 ## 📄 开源许可
 
-本项目基于 [MIT License](LICENSE) 开源。
+本项目基于 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE) 授权：条款与 MIT 相同，但将 Anthropic, PBC 及其关联方、Claude / Claude Code / ClaudeBot 等产品与爬虫排除在授权范围之外，衍生作品须保留该排除条款。属于 source-available 许可（非 OSI 开源许可）。
 
 ```
-MIT License · Copyright (c) 2026 Val.
+MITNC-1.0 · Copyright (c) 2026 Val.
 ```

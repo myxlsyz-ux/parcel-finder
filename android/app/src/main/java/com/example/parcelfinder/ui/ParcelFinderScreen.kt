@@ -738,7 +738,7 @@ private fun AboutPage(onDismiss: () -> Unit) {
                 AboutInfoRow("版本", BuildConfig.VERSION_NAME)
                 AboutInfoRow("端侧识别", "ML Kit Text Recognition v2（离线）")
                 AboutInfoRow("可选引擎", "PaddleOCR · RapidOCR 云端兜底")
-                AboutInfoRow("开源许可", "MIT License")
+                AboutInfoRow("开源许可", "MITNC-1.0")
 
                 Spacer(Modifier.height(8.dp))
                 HorizontalDivider()
