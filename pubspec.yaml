@@ -1,0 +1,33 @@
+name: parcel_finder
+description: 找件助手 — 输入取件码、拍照，自动框出快递位置。基于 prism_ui。
+publish_to: "none"
+version: 2.0.0+5
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  prism_ui:
+    path: packages/prism_ui
+  google_mlkit_text_recognition: ^1.0.3
+  google_mlkit_commons: ^1.0.1
+  image_picker: ^1.2.1
+  http: ^1.4.0
+  path: ^1.9.1
+  path_provider: ^2.1.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: false
+  assets:
+    - assets/avatar.jpg

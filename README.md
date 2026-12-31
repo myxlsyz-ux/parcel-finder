@@ -1,70 +1,44 @@
 # 找件助手（Parcel Finder）
 
-[![Android CI](https://github.com/myxlsyz-ux/parcel-finder/actions/workflows/android-build.yml/badge.svg)](https://github.com/myxlsyz-ux/parcel-finder/actions/workflows/android-build.yml)
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-输入取件码，拍一张（或上传一张）货架照片，**自动**用红框把包裹在照片里的位置圈出来，并告诉你它在图片的哪个方位（如"右下方"）。
+输入取件码，拍一张（或上传一张）货架照片，**自动**用红框把包裹在照片里的位置圈出来，并描述它在图片中的方位（如「右下方」）。
 
-面向 **OPPO Find X8 Ultra（骁龙 8 Elite，有 GMS）** 优化，识别以**端侧为主**，追求最快识别速度和最高识别准确率。
+界面基于 [prism_ui](https://github.com/chen08209/prism_ui) 0.2.0 构建（iOS 风格、液态玻璃、弹簧动效、单一颜色生成完整主题，明暗双模式）。
 
 ---
 
 ## 🧠 核心思路
 
-取件码是**编码型**结构：`货架(2位) - 层(1位) - 序号(4位)`，如 `01-2-5726` = 01 号货架 · 2 层 · 序号 5726。
+取件码形如 `01-2-1234`（货架 - 层 - 序号），结构化解析后直接锁定目标序号；OCR 读出行级文本框及其坐标，与序号做容错匹配，命中即在原图上画出自适应粗细的红框，并按九宫格给出「左上方 / 右侧 / 正中央」等相对位置描述。
 
-1. **结构化解析**：输入后立刻知道"几号架、几层、几号"，直接给出文字位置引导；
-2. **大幅缩小匹配范围**：拍照后只在 OCR 结果里找目标序号，无需理解整张图；
-3. **视觉定位**：命中后在原图上画框 + 九宫格方位描述（上/下/左/右/正中组合）。
+识别链路：
 
----
+1. **ML Kit Text Recognition v2（中文 bundled 模型）**：端侧离线首选，模型随包，无需联网下载；置信度 ≥0.72 直接返回
+2. **可选云端 RapidOCR 兜底**：仅在端侧结果不可信且配置了服务器地址时调用
 
-## 🔍 识别引擎链（三级自动降级）
-
-| 优先级 | 引擎 | 位置 | 说明 |
-|---|---|---|---|
-| 1 | **ML Kit Text Recognition v2（中文）** | 端侧 | 首选。bundled 模型随包，无需联网下载；中文+数字混合；单图通常 100~300ms |
-| 2 | **PaddleOCR PP-OCRv6** | 端侧 | 第二方案。纯离线；需按 §5 集成官方 SDK 后打开开关 |
-| 3 | **RapidOCR（FastAPI 后端）** | 云端 | 最后兜底。仅当端侧都不可信、且你在 ⚙ 里配置了服务器地址时才上传照片 |
-
-**降级规则**（`MainViewModel.locate`）：
-
-- 端侧引擎识别后做容错匹配，置信度 ≥ `0.72` 且命中 → 立即返回，不走后续引擎（保证速度）；
-- 端侧都不够可信 → 若配置了服务器地址，上传云端兜底；
-- 都不行 → 返回端侧最佳候选并提示重拍，**绝不硬猜坐标**（指错位置比"没找到"更耽误事）；
-- 自动重新识别（改码/换图）时会取消上一次未完成的任务，避免旧结果覆盖新结果。
+照片里没有任何文字时，明确提示「照片里没有识别到任何文字」，不会把「没找到」误报成「识别出错」。
 
 ---
 
 ## 📁 目录结构
 
 ```
-parcel-finder/
-├── android/                              # Android 客户端（Kotlin + Jetpack Compose + Material 3）
-│   └── app/src/main/
-│       ├── java/com/example/parcelfinder/
-│       │   ├── MainActivity.kt           # 入口（enableEdgeToEdge，系统返回手势）
-│       │   ├── MainViewModel.kt          # 引擎链调度、自动识别、匹配、画框、位置描述
-│       │   ├── OcrEngine.kt              # 引擎接口 + 数据模型（LocateResult 等）
-│       │   ├── MlKitOcrEngine.kt         # ① ML Kit（首选，离线）
-│       │   ├── paddle/…/PaddleOcrEngine.kt # ② PaddleOCR（条件编译，集成 SDK 后启用）
-│       │   ├── CloudLocator.kt           # ③ 云端兜底
-│       │   ├── CodeParser.kt             # 取件码解析、输入格式化（自动补 0）、容错匹配
-│       │   ├── ImageAnnotator.kt         # 自适应粗红框绘制 + 九宫格方位描述
-│       │   └── ui/ParcelFinderScreen.kt  # Material 3 界面（输入/拍照/上传/结果/关于页）
-│       └── res/
-│           ├── drawable-nodpi/avatar.jpg # 关于页头像
-│           └── …
-├── server/                               # 可选云端兜底（Python FastAPI + RapidOCR）
-│   ├── main.py                           # /api/v1/locate
-│   ├── recognizer.py                     # OCR + 匹配 + 画框
-│   ├── code_parser.py                    # 取件码解析 + 容错匹配（Python）
-│   ├── requirements.txt
-│   └── deploy.sh                         # EC2 一键部署脚本
-├── docs/avatar.jpg                       # README 用头像
-├── .github/workflows/android-build.yml   # GitHub Actions：自动编译 APK / 发布 Release
-├── LICENSE                               # MITNC-1.0 (MIT + NO CLAUDE License)
-├── .gitignore
+.
+├── lib/
+│   ├── main.dart                 # PrismApp、单种子色主题、ViewScope
+│   ├── l10n.dart                 # prism_ui 组件中文文案
+│   ├── code_parser.dart          # 取件码格式化、解析、容错匹配、九宫格方位
+│   ├── image_utils.dart          # EXIF 方向归一化、红框标注
+│   ├── mlkit_ocr.dart            # ML Kit 端侧 OCR
+│   ├── cloud_locator.dart        # 可选云端兜底
+│   ├── locator_controller.dart   # 自动识别与结果调度
+│   └── ui/                       # prism_ui 界面（主页 / 关于 / 缩放 / 设置 / Glyph 图标）
+├── packages/prism_ui/            # vendored prism_ui 0.2.0（含 LICENSE、NOTICE）
+├── server/                       # 可选 FastAPI 云端兜底服务
+├── assets/avatar.jpg
+├── LICENSE                       # GNU GPL-3.0
+├── NOTICE                        # 第三方组件许可声明
 └── README.md
 ```
 
@@ -72,108 +46,45 @@ parcel-finder/
 
 ## 📱 使用方式
 
-1. 输入取件码：纯数字键盘输入 `01` → 点「输入横杠 -」（或直接粘贴 `1-2-5726`，自动规范为 `01-2-5726`）→ 继续输 `2` → 点 `-` → 输 `5726`；
-2. 拍照或上传：
-   - 点相机图标区域 / 「上传图片」→ 从相册选图；
-   - 点「拍照」→ 系统相机拍摄；
-   - *也可以先拍照选图再输取件码——输完整的瞬间同样自动开始识别*；
-3. 秒级返回结果图：红框圈出包裹标签，下方显示「包裹在图片中的位置：×××」与「取件码位置：01 号货架 · 2 层 · 序号 5726」；
-4. 点击结果图全屏查看，双指缩放 / 拖动 / 双击放大或复位，系统返回手势或 × 退出。
+1. 取件码输入框下点「输入横杠 -」分段，数字键盘不收起；货架只输 1 位时遇横杠自动前补 `0`（`1-2-1234` → `01-2-1234`）
+2. 点击「拍照」或「上传图片」；取件码完整且图片就绪后**自动开始识别**
+3. 找到后展示带红框的结果大图与方位描述，点击图片可全屏缩放
+4. 右上角滑块图标可配置云端兜底地址；头像图标进入关于页
+
+返回使用系统返回手势 / prism_ui 的 drag-back，界面不自绘返回按钮。
 
 ---
 
-## 🛠️ 构建 Android App
+## 🛠️ 构建
 
-环境要求：Android Studio Ladybug+、JDK 17、Android SDK 35，手机 minSdk 26（Android 8.0+）。
+环境要求：Flutter ≥3.47、Dart ≥3.10、JDK 17、Android SDK 36，minSdk 26。
 
 ```bash
-cd android
-./gradlew :app:assembleDebug
-# 产物：app/build/outputs/apk/debug/app-debug.apk
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+flutter pub get
+flutter analyze
+flutter build apk --release
+# 产物：build/app/outputs/flutter-apk/app-release.apk
+adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
-**GitHub Actions 自动构建**（`.github/workflows/android-build.yml`）：
-
-- 推送 `v*` 标签 → 自动编译 Debug APK，创建/更新对应 GitHub Release 并上传 `parcel-finder-debug.apk`；
-- 在 Actions 页面手动触发 `workflow_dispatch` → 构建并把 APK 上传为 artifact（`parcel-finder-debug-apk`）。
-
-> 界面遵循 Material Design 3（动态取色 Material You），**不自绘返回按钮**，返回完全交给系统返回手势。
-> APK 只打包 `arm64-v8a`（适配 Find X8 Ultra 等现代手机）。
+APK 仅打包 `arm64-v8a`，已内置 ML Kit 中文离线 OCR 模型。
 
 ---
 
-## 🧩 （可选）集成 PaddleOCR 作为第二端侧引擎
+## ☁️ 可选云端兜底
 
-ML Kit 默认即可用（项目开箱可编译运行）。想再加一层纯离线兜底：
-
-1. 克隆官方仓库并拷贝 SDK：
-   ```bash
-   git clone https://github.com/PaddlePaddle/PaddleOCR.git
-   cp -r PaddleOCR/deploy/ppocr-android/ppocr-sdk parcel-finder/android/
-   ```
-2. 下载 **PP-OCRv6_tiny** ONNX 模型，放到：
-   ```
-   android/ppocr-sdk/src/main/assets/models/det/inference.onnx
-   android/ppocr-sdk/src/main/assets/models/rec/inference.onnx
-   android/ppocr-sdk/src/main/assets/models/rec/inference.yml
-   ```
-3. 打开开关并构建：
-   - `MainViewModel.kt`：把 `PADDLE_SDK_INTEGRATED` 改为 `true`
-   - `./gradlew :app:assembleDebug -PincludePaddle=true`（自动 `include(":ppocr-sdk")` 并把 `src/paddle/java` 加入源集）
-
----
-
-## ☁️ （可选）部署云端兜底到 EC2
-
-即使不部署，App 的端侧识别也完全可用。需要兜底时：
+`server/` 下是 FastAPI + RapidOCR 服务，部署示例：
 
 ```bash
-# 在 EC2 (Ubuntu) 上
-sudo apt update && sudo apt install -y python3 python3-venv python3-pip
-cd parcel-finder/server
-bash deploy.sh          # 建 venv、装依赖、启动 uvicorn :8000
+cd server
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-EC2 免费实例内存紧张，`deploy.sh` 已做针对性配置（单 worker、限制图片长边、模型常驻单例）。
-若 1GB 内存不够，建议加 1~2GB swap：
-
-```bash
-sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
-sudo mkswap /swapfile && sudo swapon /swapfile
-```
-
-启动后在 App 右上角 ⚙ 填入 `http://<你的EC2公网IP>:8000` 即可启用云端兜底（安全组放行 TCP 8000）。
-
-### 接口
-
-`POST /api/v1/locate`（multipart/form-data）
-
-| 字段 | 说明 |
-|---|---|
-| code | 取件码，如 `01-2-5726` |
-| image | 照片文件 |
-| mode | `fast`（默认）/ `strict` |
-| draw | `1` 返回画框图 / `0` 只返回坐标 |
-
-返回 JSON：`found / location / matched_text / confidence / bbox / annotated_image(base64) / all_texts / elapsed_ms`。
-
----
-
-## 🎯 准确率与速度的来源
-
-- **容错匹配**（`CodeParser.kt`）：纠正 OCR 常见误识别（0↔O、5↔S、1↔l、8↔B…），「精确 → 包含 → 混淆变体 → 相似度」四级打分；
-- **结构化先验**：取件码已解析出货架/层/序号，只在识别文本里找序号，噪声文本天然排除；
-- **不硬猜**：低于阈值明确报「没找到」，提示重拍或核对取件码；
-- **端侧优先**：省掉上传/下载照片的网络往返，这是实际体验里最大的速度瓶颈；
-- **结果可读**：粗红框 + 「右下方」等方位文字，手机上秒懂位置。
+在 App 右上角设置填入 `http://<服务器>:8000` 即启用兜底。
 
 ---
 
 ## 📄 开源许可
 
-本项目基于 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE) 授权：条款与 MIT 相同，但将 Anthropic, PBC 及其关联方、Claude / Claude Code / ClaudeBot 等产品与爬虫排除在授权范围之外，衍生作品须保留该排除条款。属于 source-available 许可（非 OSI 开源许可）。
-
-```
-MITNC-1.0 · Copyright (c) 2026 Val.
-```
+本项目基于 [prism_ui](https://github.com/chen08209/prism_ui) 0.2.0 构建界面，按 **GNU General Public License v3.0（GPL-3.0）** 开源并公开全部源码。详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。

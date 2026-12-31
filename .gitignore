@@ -19,6 +19,22 @@ server/test_result.jpg
 server/http_result.jpg
 server/make_test_image.py
 
+# ---- Flutter / Dart ----
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+/coverage/
+app.*.symbols
+app.*.map.json
+.widget_preview/
+android/app/debug
+android/app/profile
+android/app/release
+
 # ---- OS / Editor ----
 .DS_Store
 Thumbs.db

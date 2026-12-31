@@ -10,11 +10,11 @@ permissions:
   contents: write
 
 env:
-  APK_NAME: parcel-finder-debug.apk
+  APK_NAME: parcel-finder-v2.0.apk
 
 jobs:
   build:
-    name: Build Debug APK
+    name: Build Flutter Release APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -26,25 +26,37 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Set up Flutter 3.50.4
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.4"
+          channel: stable
+          cache: true
 
-      - name: Build Debug APK
-        working-directory: android
+      - name: Ensure Android SDK 36
         run: |
-          chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Build Release APK
+        run: flutter build apk --release
 
       - name: Collect APK
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/${APK_NAME}"
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/${APK_NAME}"
           ls -lh dist/
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: parcel-finder-debug-apk
+          name: parcel-finder-apk
           path: dist/${{ env.APK_NAME }}
           if-no-files-found: error
 
