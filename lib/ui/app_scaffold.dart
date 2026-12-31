@@ -42,16 +42,24 @@ class _PrismPageState extends State<PrismPage> {
   }
 
   @override
-  Widget build(BuildContext context) => PrismScaffold(
-        bar: ScaffoldBar(
-          isCompact: false,
-          listenable: Listenable.merge(const []),
-          loading: _loading,
-          builder: (_) => AppBar(
-            title: widget.title,
-            actions: widget.actions,
-          ),
+  Widget build(BuildContext context) {
+    // prism_ui 的浮动 AppBar 叠在 body 之上；body 的 MediaQuery top padding
+    // 会被显式 padding 覆盖，因此统一在这里让出「状态栏 + 工具栏 + 间隙」。
+    final top = context.contentTopPadding;
+    return PrismScaffold(
+      bar: ScaffoldBar(
+        isCompact: false,
+        listenable: Listenable.merge(const []),
+        loading: _loading,
+        builder: (_) => AppBar(
+          title: widget.title,
+          actions: widget.actions,
         ),
-        body: widget.body,
-      );
+      ),
+      body: Padding(
+        padding: EdgeInsets.only(top: top),
+        child: widget.body,
+      ),
+    );
+  }
 }

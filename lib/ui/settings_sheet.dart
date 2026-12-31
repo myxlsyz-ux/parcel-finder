@@ -31,8 +31,11 @@ class _SettingsSheetState extends State<SettingsSheet> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colorScheme;
-    return Padding(
+    // SnapSheet 档位固定（默认 9/16 屏高），内容少时底部会留白；
+    // 用可滚动内容 + 顶部留白保证任何字体缩放下都不溢出、不贴边。
+    return SingleChildScrollView(
       padding: EdgeInsets.only(
+        top: 24,
         left: 20,
         right: 20,
         bottom: MediaQuery.viewInsetsOf(context).bottom + 24,

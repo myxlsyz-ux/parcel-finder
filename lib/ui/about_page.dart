@@ -16,7 +16,8 @@ class AboutPage extends StatelessWidget {
         style: AppTextStyle.pageTitle.of(context, emphasized: true),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        // 顶部让位由 PrismPage 统一处理（contentTopPadding）
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
         child: Column(
           children: [
             const SizedBox(height: 20),
@@ -62,7 +63,7 @@ class AboutPage extends StatelessWidget {
                     ListRow(
                       title: const Text('版本'),
                       trailing: Text(
-                        '2.0.1',
+                        '2.0.2',
                         style: context.listValueStyle,
                       ),
                     ),

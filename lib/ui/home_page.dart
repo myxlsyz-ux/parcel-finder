@@ -76,6 +76,7 @@ class _HomePageState extends State<HomePage> {
       if (!mounted) return;
       showSheet(
         context: context,
+        props: const SheetProps(detents: [0.3, 0.9]),
         builder: (_) => _MessageSheet(message: '读取图片失败：$e'),
       );
     }
@@ -95,6 +96,7 @@ class _HomePageState extends State<HomePage> {
           tooltip: '云端设置',
           onPressed: () => showSheet(
             context: context,
+            props: const SheetProps(detents: [0.42, 0.9]),
             builder: (_) => SettingsSheet(controller: controller),
           ),
           icon: GlyphIcon(AppGlyphs.sliders),
@@ -110,8 +112,8 @@ class _HomePageState extends State<HomePage> {
         builder: (context, _) {
           final state = controller.state;
           return SingleChildScrollView(
+            // 顶部让位由 PrismPage 统一处理（contentTopPadding）
             padding: EdgeInsets.only(
-              top: 12,
               left: 20,
               right: 20,
               bottom: MediaQuery.viewInsetsOf(context).bottom + 28,
