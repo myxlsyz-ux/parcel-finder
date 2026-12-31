@@ -1,4 +1,4 @@
-package com.example.parcel_finder
+package com.example.parcelfinder
 
 import io.flutter.embedding.android.FlutterActivity
 

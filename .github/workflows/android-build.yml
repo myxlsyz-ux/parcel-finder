@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  APK_NAME: parcel-finder-v2.0.apk
+  APK_NAME: parcel-finder-v2.0.1.apk
 
 jobs:
   build:

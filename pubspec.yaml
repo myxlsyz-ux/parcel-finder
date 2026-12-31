@@ -1,7 +1,7 @@
 name: parcel_finder
 description: 找件助手 — 输入取件码、拍照，自动框出快递位置。基于 prism_ui。
 publish_to: "none"
-version: 2.0.0+5
+version: 2.0.1+6
 
 environment:
   sdk: ">=3.10.0 <4.0.0"

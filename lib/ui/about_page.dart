@@ -62,7 +62,7 @@ class AboutPage extends StatelessWidget {
                     ListRow(
                       title: const Text('版本'),
                       trailing: Text(
-                        '2.0.0',
+                        '2.0.1',
                         style: context.listValueStyle,
                       ),
                     ),
